@@ -7,10 +7,10 @@ with `gcc`, which provides the C runtime.
 
 | File | What it does |
 | --- | --- |
-| `rxj1737_p1.s` | Tiny integer calculator. Reads `<int><op><int>` (for example `3+4`, with no spaces) and prints the result. Supported operators: `+`, `-`, `*`, `<` (prints 1 if the first operand is less than the second). |
+| `rxj1737_p1.s` | Tiny integer calculator. Reads an integer, an operator (`+`, `-`, `*`, `<`), and a second integer interactively — each on its own line (for example `3`, Enter, `+`, Enter, `4`, Enter) — and prints the result (`<` prints 1 if the first operand is less than the second, else 0). |
 | `rxj1737_p2.s` | Seeds the random number generator, fills a 10-element array with random numbers modulo 1000, prints every element, then prints the minimum and maximum. |
 | `rxj1737_p3.s` | Reads `n` and `m` and prints the number of partitions of `n` using integers up to `m`, computed with recursion. Loops, reading further pairs, until interrupted (Ctrl-C). |
-| `rxj1737_p4.s` | Reads a numerator and a denominator (integers) and prints their quotient as a floating-point value using the VFP unit. |
+| `rxj1737_p4.s` | Reads a numerator and a denominator (integers) and prints their quotient as a floating-point value using the VFP unit. Loops, reading further pairs, until interrupted (Ctrl-C). |
 | `rxj1737_pfinal.s` | Reads 10 integers into an array, prints the array, then prompts for a search value and reports the match or that the value is not in the array. |
 
 ## Build and run
@@ -29,8 +29,17 @@ as -o p1.o rxj1737_p1.s
 gcc -o p1 p1.o
 ```
 
-Programs read from standard input, so run them interactively or pipe input,
-for example `echo "3+4" | ./p1`.
+Programs read from standard input. Note that `rxj1737_p1.s` mixes libc
+`scanf("%d")` with a raw `read(0, ..., 1)` syscall (`_getchar`, `SWI 0` with
+`R7 = 3`) for the operator: libc buffers ahead from stdin, so piping input into
+`p1` or entering `3+4` on a single line does not work. Run `p1` interactively
+and enter the first operand, operator, and second operand on separate lines:
+
+```text
+3
++
+4
+```
 
 These sources are 32-bit ARM and will not assemble on x86 or Apple Silicon
 machines; build them on a Raspberry Pi or an ARM Linux VM/emulator (for
